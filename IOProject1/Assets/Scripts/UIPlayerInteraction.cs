@@ -1,3 +1,4 @@
+using System;
 using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -8,11 +9,17 @@ public class UIPlayerInteraction : MonoBehaviour, IInteractable
     [SerializeField] private Camera playerCamera; //camera
     [SerializeField] public TextMeshProUGUI myText;
     [SerializeField] public float morality = 0.0f; // morality of player (e.g., Good/Evil)
-
+    public static Action<float> moralityChange;
     private InputAction goodAction;
     private InputAction badAction;
     private InputAction action;
     public bool wasClicked;
+    //code for camera rotation
+    public Transform Player;
+    public float MouseSensitivity = 3f;
+    private Vector3 startingOffset;
+    private Quaternion startingRotation;
+    private float rotationAngle;
     private void Awake()
     {
         morality = 0.0f;
@@ -24,10 +31,28 @@ public class UIPlayerInteraction : MonoBehaviour, IInteractable
         goodAction = InputSystem.actions.FindAction("Interact");
         action = InputSystem.actions.FindAction("NPCInteract");
         badAction = InputSystem.actions.FindAction("BadInteract");
-       // MeshRenderer renderer = GetComponent<MeshRenderer>();
+        //code for camera rotation
+        startingOffset = transform.position - Player.position;
+        startingRotation = transform.rotation;
+        LockCursor();
     }
     void Update()
     {
+        //
+        if (Input.GetKeyDown(KeyCode.Escape))
+        {
+            Cursor.lockState = CursorLockMode.None;
+            Cursor.visible = true;
+            return;
+        }
+        if (action.WasPressedThisFrame())
+        {
+            LockCursor();
+        }
+        if(Cursor.lockState == CursorLockMode.Locked)
+        {
+            rotationAngle += Input.GetAxis("Mouse X") * MouseSensitivity;
+        }
         InteractWithCharacter();
 
 
@@ -39,17 +64,24 @@ public class UIPlayerInteraction : MonoBehaviour, IInteractable
             {
                 morality++;
                 myText.text = "You made the good choice!";
-               // GetComponent<MeshRenderer>().color = Color.blue;
+                moralityChange?.Invoke(morality);
+                // GetComponent<MeshRenderer>().color = Color.blue;
                 wasClicked = false;
             }
             else if (badAction.WasPressedThisFrame())
             {
                 morality--;
-                
+                moralityChange?.Invoke(morality);
                 myText.text = "You chose the Bad Choice.";
                 wasClicked = false;
             }
         }
+    }
+    void LateUpdate()
+    {
+        Quaternion rotation = Quaternion.Euler(0f, rotationAngle, 0f);
+        transform.position = Player.position + rotation * startingOffset;
+        transform.rotation = rotation * startingRotation;
     }
 
 
@@ -88,5 +120,10 @@ public class UIPlayerInteraction : MonoBehaviour, IInteractable
         
        
         
+    }
+    private void LockCursor()
+    {
+        Cursor.lockState = CursorLockMode.Locked;
+        Cursor.visible = false;
     }
 }
