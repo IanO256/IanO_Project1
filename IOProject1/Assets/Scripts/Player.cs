@@ -7,7 +7,9 @@ public class Player : MonoBehaviour
 {
     public float speed = 5f;
     private InputAction moveAction;
-    
+
+    //change camera direction
+    public Transform cameraTransform;
    
 
     private void Awake()
@@ -25,15 +27,16 @@ public class Player : MonoBehaviour
 
     private void Move()
     {
-        //float horizontalInput = Input.GetAxis("Horizontal");
-        //float verticalInput = Input.GetAxis("Vertical");
-        //transform.Translate(Vector3.right * speed * Time.deltaTime * horizontalInput);
-        //transform.Translate(Vector3.forward * speed * Time.deltaTime * verticalInput);
+ 
         Vector2 moveValue = moveAction.ReadValue<Vector2>();
-        var adjustedMove = new Vector3(moveValue.x, 0, moveValue.y);
-        
-        transform.position += (speed * Time.deltaTime * adjustedMove);
-        //transform.Translate(transform.forward * speed * Time.deltaTime * moveValue);
+        Vector3 camForward = cameraTransform.forward;
+        Vector3 camRight = cameraTransform.right;
+        camForward.y = 0f;
+        camRight.y = 0f;
+        camForward.Normalize();
+        camRight.Normalize();
+        Vector3 adjustedMove = (camForward * moveValue.y) + (camRight * moveValue.x);
+        transform.position += speed * Time.deltaTime * adjustedMove;
     }
     private void Start()
     {

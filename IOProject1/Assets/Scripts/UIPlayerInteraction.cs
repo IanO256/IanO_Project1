@@ -9,11 +9,15 @@ public class UIPlayerInteraction : MonoBehaviour, IInteractable
     [SerializeField] private Camera playerCamera; //camera
     [SerializeField] public TextMeshProUGUI myText;
     [SerializeField] public float morality = 0.0f; // morality of player (e.g., Good/Evil)
+    [SerializeField] public GameObject dialogBox;
     public static Action<float> moralityChange;
     private InputAction goodAction;
     private InputAction badAction;
     private InputAction action;
     public bool wasClicked;
+
+    
+
     //code for camera rotation
     public Transform Player;
     public float MouseSensitivity = 3f;
@@ -67,6 +71,10 @@ public class UIPlayerInteraction : MonoBehaviour, IInteractable
                 moralityChange?.Invoke(morality);
                 // GetComponent<MeshRenderer>().color = Color.blue;
                 wasClicked = false;
+                
+                    dialogBox.SetActive(false);
+                
+                
             }
             else if (badAction.WasPressedThisFrame())
             {
@@ -74,6 +82,9 @@ public class UIPlayerInteraction : MonoBehaviour, IInteractable
                 moralityChange?.Invoke(morality);
                 myText.text = "You chose the Bad Choice.";
                 wasClicked = false;
+                
+                dialogBox.SetActive(false);
+
             }
         }
     }
@@ -105,15 +116,17 @@ public class UIPlayerInteraction : MonoBehaviour, IInteractable
                 // Try to find the IInteractable component on the hit object
                 if (hit.collider.TryGetComponent(out IInteractable interactable))
                 {
-                    // UI prompt (e.g., "Press E to Interact for Good interaction, R for Bad")
-                    Debug.Log("Will you choose the good or bad interaction?");
-                    Debug.Log("Good Interaction = Press E");
-                    Debug.Log("Bad Interaction = Press R");
-                    myText.text = "Will you choose the good or bad interaction? " +
-                        "Good Interaction = Press E" +
-                        "Bad Interaction = Press R";
-                    wasClicked = true;
-                    
+
+                    dialogBox.SetActive(true);
+                        // UI prompt (e.g., "Press E to Interact for Good interaction, R for Bad")
+                        Debug.Log("Will you choose the good or bad interaction?");
+                        Debug.Log("Good Interaction = Press E");
+                        Debug.Log("Bad Interaction = Press R");
+                        myText.text = "Will you choose the good or bad interaction? " +
+                            "Good Interaction = Press E. " +
+                            "Bad Interaction = Press R. ";
+                        wasClicked = true;
+
                 }
             }
         }
@@ -126,4 +139,6 @@ public class UIPlayerInteraction : MonoBehaviour, IInteractable
         Cursor.lockState = CursorLockMode.Locked;
         Cursor.visible = false;
     }
+
+    
 }
